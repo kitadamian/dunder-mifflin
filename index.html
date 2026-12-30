@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="pl" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dunder Mifflin: Dzień w Biurze</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"Courier New"', 'Courier', 'monospace']
+                    },
+                    colors: {
+                        paper: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            brand: '#1d4ed8'
+                        },
+                        office: {
+                            cream: '#fdfbf7',
+                            desk: '#e6dcc8',
+                            deskDark: '#334155',
+                            navy: '#0f172a',
+                            slate: '#1e293b'
+                        }
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'float-up': 'floatUp 0.9s ease-out forwards',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { transform: 'scale(0.8) translateY(10px)', opacity: '0' },
+                            '100%': { transform: 'scale(1) translateY(0)', opacity: '1' }
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        },
+                        floatUp: {
+                            '0%': { transform: 'translate(-50%, 0) scale(0.9)', opacity: '1' },
+                            '100%': { transform: 'translate(-50%, -65px) scale(1.15)', opacity: '0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Wyłączenie zaznaczania tekstu dla lepszego komfortu gry na urządzeniach mobilnych */
+        .game-no-select {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        /* Płynne przejścia kolorów przy zmianie motywu */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Delikatna tekstura biurowej kratki w tle */
+        .bg-office-grid {
+            background-image: radial-gradient(rgba(100, 116, 139, 0.14) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark .bg-office-grid {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Pasek postępu na karcie zadania */
+        .task-progress-bar {
+            transition: width 0.05s linear;
+        }
+
+        /* Efekt pieczątki biurowej */
+        .stamp-badge {
+            transform: rotate(-6deg);
+            border: 2px dashed currentColor;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="h-full bg-[#fdfbf7] dark:bg-office-navy text-slate-800 dark:text-slate-100 bg-office-grid flex flex-col justify-between">
+
+    <!-- ================= GÓRNY PASEK NAWIGACJI (HUD) ================= -->
+    <header class="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-2 flex items-center justify-between gap-2 z-20">
+        <!-- Logo firmy -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-blue-700 dark:bg-blue-600 text-white flex items-center justify-center shadow-md font-black text-sm sm:text-base tracking-tighter border-2 border-blue-800 dark:border-blue-400">
+                DM
+            </div>
+            <div class="leading-tight">
+                <h1 class="font-black text-sm sm:text-lg tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+                    Dunder Mifflin
+                    <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 px-2 py-0.5 rounded-full">Oddział Scranton</span>
+                </h1>
+                <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400">Dzień w Biurze • Papier bez limitu</p>
+            </div>
+        </div>
+
+        <!-- Przyciski sterowania (Audio, Dark Mode, O autorze) -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Muzyka w tle -->
+            <button id="btn-music" title="Włącz/Wyłącz muzykę w tle" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
+                <span id="icon-music" class="text-base">🎵</span>
+                <span class="hidden md:inline" id="label-music">Muzyka: WŁ</span>
+            </button>
+
+            <!-- Efekty dźwiękowe SFX -->
+            <button id="btn-sfx" title="Włącz/Wyłącz efekty dźwiękowe" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
+                <span id="icon-sfx" class="text-base">🔊</span>
+                <span class="hidden md:inline" id="label-sfx">SFX: WŁ</span>
+            </button>
+
+            <!-- Przełącznik trybu ciemnego -->
+            <button id="btn-theme" title="Przełącz tryb jasny/ciemny" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-95 transition text-base">
+                <span id="icon-theme">🌙</span>
+            </button>
+
+            <!-- Przycisk O autorze -->
+            <button id="btn-about" title="Informacje o autorze" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shadow-sm hover:bg-blue-100 dark:hover:bg-blue-900/60 active:scale-95 transition flex items-center gap-1 text-xs sm:text-sm font-bold">
+                <span>ℹ️</span>
+                <span class="hidden sm:inline">Autor</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= GŁÓWNY OBSZAR GRY ================= -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-2 flex flex-col gap-3 sm:gap-4 justify-center relative">
+
+        <!-- PASEK STATYSTYK (Dzień, Wynik, Rekord, Combo) -->
+        <section id="stats-bar" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <!-- Dzień tygodnia -->
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Dzień pracy</span>
+                    <span id="hud-day" class="text-sm sm:text-lg font-black text-blue-700 dark:text-blue-400">Poniedziałek</span>
+                </div>
+                <span id="hud-day-progress" class="text-xs font-mono font-bold bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-lg">1/5</span>
+            </div>
+
+            <!-- Wynik (Budżet / Sprzedaż) -->
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Sprzedaż</span>
+                    <span id="hud-score" class="text-base sm:text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">0 $</span>
+                </div>
+                <span id="hud-combo" class="hidden text-xs font-black bg-amber-400 text-amber-950 px-2 py-0.5 rounded-full animate-pulse">x2!</span>
+            </div>
+
+            <!-- Rekord -->
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Rekord</span>
+                    <span id="hud-highscore" class="text-sm sm:text-lg font-extrabold text-slate-700 dark:text-slate-200 font-mono">0 $</span>
+                </div>
+                <span class="text-lg">🏆</span>
+            </div>
+
+            <!-- Czas do końca dnia (17:00) -->
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 shadow-sm flex flex-col justify-center">
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">Do 17:00</span>
+                    <span id="hud-clock" class="text-xs font-mono font-bold text-slate-600 dark:text-slate-300">09:00</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="hud-day-bar" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-100" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3 GŁÓWNE WSKAŹNIKI (Produktywność, Cierpliwość Zespołu, Poziom Kawy / Zadowolenie Szefa) -->
+        <section id="meters-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+            <!-- Wskaźnik 1: Produktywność -->
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 shadow-sm">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                    <span class="flex items-center gap-1.5"><span>📄</span> Produktywność</span>
+                    <span id="val-prod" class="font-mono text-blue-600 dark:text-blue-400">80%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="bar-prod" class="h-full bg-blue-500 rounded-full transition-all duration-200" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <!-- Wskaźnik 2: Cierpliwość Zespołu -->
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 shadow-sm">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                    <span class="flex items-center gap-1.5"><span>😅</span> Cierpliwość zespołu</span>
+                    <span id="val-patience" class="font-mono text-emerald-600 dark:text-emerald-400">80%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="bar-patience" class="h-full bg-emerald-500 rounded-full transition-all duration-200" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <!-- Wskaźnik 3: Kawa / Zadowolenie Szefa -->
+            <div class="bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-2xl p-2.5 sm:p-3 shadow-sm">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                    <span class="flex items-center gap-1.5"><span>☕</span> Kawa & Humorek Szefa</span>
+                    <span id="val-coffee" class="font-mono text-amber-600 dark:text-amber-400">80%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="bar-coffee" class="h-full bg-amber-500 rounded-full transition-all duration-200" style="width: 80%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KONTENER PLANSZY GRY (Ekrany: Startowy, Aktywna gra, Koniec gry) -->
+        <div id="game-wrapper" class="relative w-full min-h-[420px] sm:min-h-[480px] bg-[#f4efe4] dark:bg-slate-900/90 border-2 border-[#ded4bf] dark:border-slate-700 rounded-3xl shadow-xl p-3 sm:p-5 flex flex-col overflow-hidden game-no-select">
+
+            <!-- Warstwa na pływające punkty (+100$) -->
+            <div id="floating-layer" class="pointer-events-none absolute inset-0 overflow-hidden z-30"></div>
+
+            <!-- ======== EKRAN STARTOWY ======== -->
+            <div id="screen-start" class="flex-1 flex flex-col items-center justify-center text-center p-4 sm:p-8 z-10">
+                <div class="stamp-badge inline-block text-blue-700 dark:text-blue-400 font-black uppercase tracking-widest text-xs sm:text-sm px-4 py-1.5 rounded-lg mb-4 bg-white/70 dark:bg-slate-800/70">
+                    Najlepszy Szef na Świecie 🏆
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white mb-3">
+                    Przetrwaj tydzień w biurze!
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-xl mb-6 leading-relaxed">
+                    Zarządzaj chaosem w oddziale papierniczym. Rozwiązuj biurowe kryzysy, parz kawę, nie daj się nabrać na bezsensowne zebrania i dotrwaj do piątku o 17:00!
+                </p>
+
+                <!-- Legenda mechanik -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-2xl mb-7 text-left">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 shadow-sm">
+                        <div class="flex items-center gap-2 font-bold text-sm text-blue-700 dark:text-blue-400 mb-1">
+                            <span>👆</span> Szybkie kliknięcie
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Kliknij lub dotknij zadanie (np. awaria ksero, telefon), zanim upłynie czas.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 shadow-sm">
+                        <div class="flex items-center gap-2 font-bold text-sm text-amber-600 dark:text-amber-400 mb-1">
+                            <span>✊</span> Przytrzymaj (0.8s)
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Dłuższe zadania (np. raport sprzedaży, parzenie kawy) wymagają przytrzymania.</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 shadow-sm">
+                        <div class="flex items-center gap-2 font-bold text-sm text-rose-600 dark:text-rose-400 mb-1">
+                            <span>🚫</span> Pułapka! Nie klikaj
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Czerwone karty (np. „Bezsensowne zebranie”) zignoruj i pozwól im zniknąć!</p>
+                    </div>
+                </div>
+
+                <!-- Przycisk Start -->
+                <button id="btn-start" class="px-8 sm:px-12 py-4 rounded-2xl bg-blue-700 hover:bg-blue-600 active:scale-95 text-white font-black text-lg sm:text-xl shadow-lg shadow-blue-700/30 transition flex items-center gap-3 cursor-pointer">
+                    <span>Rozpocznij zmianę</span>
+                    <span>▶</span>
+                </button>
+                <p id="start-highscore" class="mt-4 text-xs sm:text-sm font-mono font-bold text-slate-500 dark:text-slate-400">
+                    Twój rekord: 0 $
+                </p>
+            </div>
+
+            <!-- ======== EKRAN AKTYWNEJ GRY (SIATKA BIUREK) ======== -->
+            <div id="screen-play" class="hidden flex-1 flex flex-col justify-between gap-3 z-10">
+                <!-- Pasek krótkich komunikatów / żartów szefa -->
+                <div class="bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 flex items-center gap-2 text-xs sm:text-sm font-medium shadow-sm">
+                    <span class="text-base sm:text-lg shrink-0">📣</span>
+                    <span id="boss-ticker" class="truncate text-slate-700 dark:text-slate-200 italic">„To właśnie powiedziała!” — powodzenia na porannej zmianie!</span>
+                </div>
+
+                <!-- Siatka 6 biurek (2x3 na mobile, 3x2 na desktop) -->
+                <div id="desks-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 flex-1 items-stretch">
+                    <!-- 6 slotów biurek generowanych dynamicznie w JS -->
+                </div>
+
+                <!-- Szybkie akcje ratunkowe na dole planszy -->
+                <div class="flex items-center justify-center gap-2 sm:gap-4 pt-1">
+                    <button id="btn-coffee-break" class="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 text-amber-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>☕</span>
+                        <span>Przerwa na kawę</span>
+                        <span id="coffee-cooldown" class="font-mono text-[11px] bg-amber-950/15 px-1.5 py-0.5 rounded-md">GOTOWE</span>
+                    </button>
+                    <button id="btn-pause" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                        ⏸ Pauza
+                    </button>
+                </div>
+            </div>
+
+            <!-- ======== NAKŁADKA NOWEGO DNIA ======== -->
+            <div id="overlay-day" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm z-40 flex flex-col items-center justify-center text-center p-6 animate-pop-in">
+                <span class="text-5xl mb-3">📅</span>
+                <h3 id="overlay-day-title" class="text-3xl sm:text-4xl font-black text-white mb-2">Wtorek</h3>
+                <p id="overlay-day-subtitle" class="text-blue-200 font-medium text-sm sm:text-base max-w-md">Tempo rośnie! Szef zamówił więcej pączków i ma nowe pomysły...</p>
+            </div>
+
+            <!-- ======== NAKŁADKA PAUZY ======== -->
+            <div id="overlay-pause" class="hidden absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-40 flex flex-col items-center justify-center text-center p-6">
+                <span class="text-5xl mb-3">☕</span>
+                <h3 class="text-3xl font-black text-white mb-2">Pauza w pokoju socjalnym</h3>
+                <p class="text-slate-300 text-sm mb-6">Nikt nie zauważy, że na chwilę odszedłeś od biurka.</p>
+                <div class="flex gap-3">
+                    <button id="btn-resume" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-lg active:scale-95 transition cursor-pointer">
+                        Wróć do pracy
+                    </button>
+                    <button id="btn-quit" class="px-6 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold shadow-lg active:scale-95 transition cursor-pointer">
+                        Menu główne
+                    </button>
+                </div>
+            </div>
+
+            <!-- ======== EKRAN KOŃCOWY (GAME OVER / WYGRANA) ======== -->
+            <div id="screen-gameover" class="hidden flex-1 flex flex-col items-center justify-center text-center p-4 sm:p-8 z-10 animate-pop-in">
+                <div id="end-badge" class="text-5xl sm:text-6xl mb-3">🎉</div>
+                <h2 id="end-title" class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mb-2">
+                    Awans na Asystenta Regionalnego Menedżera!
+                </h2>
+                <p id="end-desc" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-lg mb-6">
+                    Przetrwałeś cały tydzień od poniedziałku do piątku bez utraty zmysłów!
+                </p>
+
+                <!-- Podsumowanie wyników -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-md mb-6">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3">
+                        <span class="block text-[10px] font-bold uppercase text-slate-400">Sprzedaż</span>
+                        <span id="end-score" class="text-lg sm:text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">0 $</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3">
+                        <span class="block text-[10px] font-bold uppercase text-slate-400">Rekord</span>
+                        <span id="end-highscore" class="text-lg sm:text-xl font-black font-mono text-blue-600 dark:text-blue-400">0 $</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3">
+                        <span class="block text-[10px] font-bold uppercase text-slate-400">Dotarłeś do</span>
+                        <span id="end-day" class="text-base sm:text-lg font-black text-amber-600 dark:text-amber-400">Piątek</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="btn-restart" class="px-8 py-3.5 rounded-2xl bg-blue-700 hover:bg-blue-600 active:scale-95 text-white font-black text-base shadow-lg shadow-blue-700/30 transition cursor-pointer">
+                        Zagraj ponownie 🔄
+                    </button>
+                    <button id="btn-end-home" class="px-6 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 active:scale-95 text-slate-800 dark:text-slate-100 font-bold text-base transition cursor-pointer">
+                        Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= STOPKA Z INFORMACJĄ O AUTORZE ================= -->
+    <footer class="w-full max-w-5xl mx-auto px-4 py-3 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span>Autor: <strong class="text-slate-700 dark:text-slate-200 font-bold">Damian Kita</strong></span>
+            <span class="hidden sm:inline">•</span>
+            <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline font-semibold inline-flex items-center gap-1">
+                https://linktr.ee/kitadamian
+                <span class="text-[10px]">↗</span>
+            </a>
+        </p>
+    </footer>
+
+    <!-- ================= MODAL: O AUTORZE ================= -->
+    <div id="modal-about" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop-in relative text-center">
+            <button id="btn-close-about" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center font-bold text-slate-600 dark:text-slate-200 cursor-pointer">
+                ✕
+            </button>
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-700 text-white flex items-center justify-center text-3xl shadow-md mb-4">
+                💼
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 dark:text-white mb-1">Dunder Mifflin: Dzień w Biurze</h3>
+            <p class="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-4">Gra przeglądarkowa inspirowana The Office</p>
+
+            <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 mb-5">
+                <p class="text-sm text-slate-600 dark:text-slate-300 mb-2">
+                    Stworzono z dawką biurowego humoru, Web Audio API oraz responsywnego designu na komputery i urządzenia mobilne.
+                </p>
+                <p class="text-base font-bold text-slate-900 dark:text-white mt-3">
+                    Autor: Damian Kita
+                </p>
+                <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm shadow transition w-full sm:w-auto">
+                    <span>🔗</span>
+                    <span>linktr.ee/kitadamian</span>
+                </a>
+            </div>
+
+            <button id="btn-ok-about" class="px-6 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-bold text-sm cursor-pointer">
+                Zamknij
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= LOGIKA GRY I WEB AUDIO API ================= -->
+    <script>
+        /* =====================================================================
+           1. SILNIK AUDIO (Web Audio API - Zero zewnętrznych plików!)
+           ===================================================================== */
+        class OfficeAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.musicEnabled = true;
+                this.sfxEnabled = true;
+                this.isMusicPlaying = false;
+                this.musicInterval = null;
+                this.step = 0;
+
+                // Lekka, wesoła melodia biurowo-jazzowa (częstotliwości w Hz)
+                this.melodyNotes = [
+                    392.00, 0, 493.88, 0, 587.33, 523.25, 493.88, 440.00,
+                    392.00, 0, 493.88, 0, 587.33, 0, 659.25, 0,
+                    587.33, 0, 523.25, 493.88, 440.00, 0, 392.00, 440.00,
+                    493.88, 0, 392.00, 0, 329.63, 0, 392.00, 0
+                ];
+                // Prosta linia basowa
+                this.bassNotes = [
+                    196.00, 0, 0, 0, 146.83, 0, 0, 0,
+                    196.00, 0, 0, 0, 164.81, 0, 0, 0,
+                    130.81, 0, 0, 0, 146.83, 0, 0, 0,
+                    196.00, 0, 146.83, 0, 196.00, 0, 0, 0
+                ];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playTone(freq, duration, type = 'triangle', gainVal = 0.08) {
+                if (!this.ctx || freq <= 0) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            }
+
+            startMusic() {
+                if (!this.musicEnabled || this.isMusicPlaying) return;
+                this.init();
+                if (!this.ctx) return;
+
+                this.isMusicPlaying = true;
+                this.musicInterval = setInterval(() => {
+                    if (!this.musicEnabled || !this.ctx || this.ctx.state !== 'running') return;
+                    const idx = this.step % this.melodyNotes.length;
+                    const note = this.melodyNotes[idx];
+                    const bass = this.bassNotes[idx];
+
+                    if (note > 0) this.playTone(note, 0.22, 'triangle', 0.032);
+                    if (bass > 0) this.playTone(bass, 0.35, 'sine', 0.045);
+
+                    // Delikatny biurowy rytm (hi-hat co dwa kroki)
+                    if (idx % 2 === 0) {
+                        this.playTone(1200, 0.03, 'square', 0.004);
+                    }
+                    this.step++;
+                }, 190);
+            }
+
+            stopMusic() {
+                this.isMusicPlaying = false;
+                if (this.musicInterval) {
+                    clearInterval(this.musicInterval);
+                    this.musicInterval = null;
+                }
+            }
+
+            // Efekty dźwiękowe (SFX)
+            playClick() {
+                if (!this.sfxEnabled) return;
+                this.init();
+                this.playTone(520, 0.07, 'sine', 0.12);
+                setTimeout(() => this.playTone(780, 0.09, 'triangle', 0.08), 40);
+            }
+
+            playStamp() {
+                if (!this.sfxEnabled) return;
+                this.init();
+                this.playTone(180, 0.08, 'square', 0.08);
+                setTimeout(() => this.playTone(660, 0.12, 'triangle', 0.09), 45);
+            }
+
+            playError() {
+                if (!this.sfxEnabled) return;
+                this.init();
+                this.playTone(220, 0.15, 'sawtooth', 0.1);
+                setTimeout(() => this.playTone(155, 0.22, 'sawtooth', 0.1), 110);
+            }
+
+            playCoffee() {
+                if (!this.sfxEnabled) return;
+                this.init();
+                [440, 554, 659].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 0.14, 'triangle', 0.09), i * 70);
+                });
+            }
+
+            playLevelUp() {
+                if (!this.sfxEnabled) return;
+                this.init();
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 0.22, 'triangle', 0.1), i * 95);
+                });
+            }
+
+            playRing() {
+                if (!this.sfxEnabled) return;
+                this.init();
+                this.playTone(880, 0.06, 'sine', 0.04);
+                setTimeout(() => this.playTone(1108, 0.08, 'sine', 0.04), 70);
+            }
+        }
+
+        const audio = new OfficeAudioEngine();
+
+        /* =====================================================================
+           2. BAZA ZDARZEŃ W KLIMACIE "THE OFFICE"
+           ===================================================================== */
+        const TASK_POOL = [
+            // Szybkie kliknięcia (type: 'tap')
+            { type: 'tap', icon: '🍮', title: 'Zszywacz w galaretce', desc: 'Wyjmij szybko, zanim ktoś zobaczy!', pts: 150, prod: 4, pat: 8, cof: 2 },
+            { type: 'tap', icon: '🖨️', title: 'Awaria kserokopiarki', desc: 'Zaciął się papier w podajniku nr 2.', pts: 180, prod: 10, pat: 3, cof: -1 },
+            { type: 'tap', icon: '🥪', title: 'Zaginiona kanapka', desc: 'Ktoś zjadł kanapkę z lodówki!', pts: 140, prod: 2, pat: 10, cof: 3 },
+            { type: 'tap', icon: '📞', title: 'Ważny klient z papierem', desc: 'Odbierz telefon i sprzedaj ryzę!', pts: 200, prod: 11, pat: 2, cof: 2 },
+            { type: 'tap', icon: '🎂', title: 'Urodziny w socjalnym', desc: 'Zjedz kawałek tortu dla morale.', pts: 120, prod: -1, pat: 11, cof: 6 },
+            { type: 'tap', icon: '💡', title: 'Dziwny pomysł szefa', desc: 'Przytaknij z uśmiechem i idź dalej.', pts: 160, prod: 3, pat: 4, cof: 10 },
+            { type: 'tap', icon: '🔥', title: 'Próbny alarm pożarowy', desc: 'To tylko ćwiczenia! Zachowaj spokój.', pts: 220, prod: 6, pat: 9, cof: -2 },
+            { type: 'tap', icon: '📠', title: 'Faks z przyszłości', desc: 'Odbierz tajemniczą wiadomość z biura.', pts: 130, prod: 7, pat: 5, cof: 2 },
+
+            // Przytrzymanie (type: 'hold')
+            { type: 'hold', icon: '📊', title: 'Raport sprzedaży', desc: 'PRZYTRZYMAJ, aby wypełnić arkusz.', pts: 300, prod: 14, pat: 2, cof: 4, holdMs: 750 },
+            { type: 'hold', icon: '☕', title: 'Świeży dzbanek kawy', desc: 'PRZYTRZYMAJ, aby zaparzyć espresso.', pts: 220, prod: 5, pat: 6, cof: 18, holdMs: 700 },
+            { type: 'hold', icon: '📦', title: 'Zamówienie 500 ryz', desc: 'PRZYTRZYMAJ, aby podbić fakturę.', pts: 320, prod: 16, pat: 3, cof: 2, holdMs: 800 },
+
+            // Pułapki - NIE KLIKAJ! (type: 'trap')
+            { type: 'trap', icon: '🚫', title: 'Bezsensowne zebranie', desc: 'NIE KLIKAJ! Pozwól temu zniknąć.', pts: 180, prod: -12, pat: -14, cof: -8 },
+            { type: 'trap', icon: '📧', title: 'Mail "Odpowiedz wszystkim"', desc: 'PUŁAPKA! Nie otwieraj tego wątku.', pts: 160, prod: -10, pat: -12, cof: -6 },
+            { type: 'trap', icon: '🎤', title: 'Prezentacja o niczym', desc: 'NIE KLIKAJ! Udawaj, że pracujesz.', pts: 200, prod: -14, pat: -10, cof: -10 }
+        ];
+
+        const DAYS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
+        const BOSS_QUOTES = [
+            '„To właśnie powiedziała!” — powodzenia na zmianie!',
+            '„Nie jestem przesądny, jestem tylko trochę sądny.”',
+            '„Czasami zaczynam zdanie i nie wiem, dokąd ono zmierza.”',
+            '„Ludzie powiedzą, że to niemożliwe. A my sprzedamy papier!”',
+            '„Czy ktoś widział mój kubek Najlepszego Szefa na Świecie?”',
+            '„W piątek wychodzimy wcześniej... albo zostajemy na burzę mózgów.”'
+        ];
+
+        /* =====================================================================
+           3. STAN GRY I ELEMENTY DOM
+           ===================================================================== */
+        const DESK_COUNT = 6;
+        const DAY_DURATION_SEC = 26; // Każdy dzień trwa 26 sekund (szybka, dynamiczna rozgrywka)
+        const STORAGE_KEY_HIGHSCORE = 'dunder_mifflin_highscore_v1';
+        const STORAGE_KEY_THEME = 'dunder_mifflin_theme_v1';
+
+        const state = {
+            mode: 'start', // start | play | pause | gameover
+            dayIndex: 0,
+            dayElapsed: 0,
+            score: 0,
+            highscore: parseInt(localStorage.getItem(STORAGE_KEY_HIGHSCORE) || '0', 10),
+            combo: 0,
+            prod: 80,
+            patience: 80,
+            coffee: 80,
+            desks: new Array(DESK_COUNT).fill(null),
+            coffeeCooldown: 0,
+            spawnTimer: 0,
+            lastFrame: 0,
+            rafId: null,
+            activeHoldIndex: null
+        };
+
+        // Pobieranie elementów DOM
+        const el = {
+            statsBar: document.getElementById('stats-bar'),
+            metersBar: document.getElementById('meters-bar'),
+            screenStart: document.getElementById('screen-start'),
+            screenPlay: document.getElementById('screen-play'),
+            screenGameOver: document.getElementById('screen-gameover'),
+            overlayDay: document.getElementById('overlay-day'),
+            overlayDayTitle: document.getElementById('overlay-day-title'),
+            overlayDaySubtitle: document.getElementById('overlay-day-subtitle'),
+            overlayPause: document.getElementById('overlay-pause'),
+            desksGrid: document.getElementById('desks-grid'),
+            floatingLayer: document.getElementById('floating-layer'),
+            bossTicker: document.getElementById('boss-ticker'),
+
+            hudDay: document.getElementById('hud-day'),
+            hudDayProgress: document.getElementById('hud-day-progress'),
+            hudScore: document.getElementById('hud-score'),
+            hudCombo: document.getElementById('hud-combo'),
+            hudHighscore: document.getElementById('hud-highscore'),
+            hudClock: document.getElementById('hud-clock'),
+            hudDayBar: document.getElementById('hud-day-bar'),
+            startHighscore: document.getElementById('start-highscore'),
+
+            valProd: document.getElementById('val-prod'),
+            barProd: document.getElementById('bar-prod'),
+            valPatience: document.getElementById('val-patience'),
+            barPatience: document.getElementById('bar-patience'),
+            valCoffee: document.getElementById('val-coffee'),
+            barCoffee: document.getElementById('bar-coffee'),
+
+            btnCoffeeBreak: document.getElementById('btn-coffee-break'),
+            coffeeCooldown: document.getElementById('coffee-cooldown'),
+
+            endBadge: document.getElementById('end-badge'),
+            endTitle: document.getElementById('end-title'),
+            endDesc: document.getElementById('end-desc'),
+            endScore: document.getElementById('end-score'),
+            endHighscore: document.getElementById('end-highscore'),
+            endDay: document.getElementById('end-day'),
+
+            btnTheme: document.getElementById('btn-theme'),
+            iconTheme: document.getElementById('icon-theme'),
+            btnMusic: document.getElementById('btn-music'),
+            iconMusic: document.getElementById('icon-music'),
+            labelMusic: document.getElementById('label-music'),
+            btnSfx: document.getElementById('btn-sfx'),
+            iconSfx: document.getElementById('icon-sfx'),
+            labelSfx: document.getElementById('label-sfx'),
+
+            modalAbout: document.getElementById('modal-about')
+        };
+
+        /* =====================================================================
+           4. MOTYW CIEMNY / JASNY (Dark Mode)
+           ===================================================================== */
+        function applyTheme(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                el.iconTheme.textContent = '☀️';
+                localStorage.setItem(STORAGE_KEY_THEME, 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                el.iconTheme.textContent = '🌙';
+                localStorage.setItem(STORAGE_KEY_THEME, 'light');
+            }
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem(STORAGE_KEY_THEME);
+            if (saved === 'dark') {
+                applyTheme(true);
+            } else if (saved === 'light') {
+                applyTheme(false);
+            } else {
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                applyTheme(prefersDark);
+            }
+        }
+
+        el.btnTheme.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isDark);
+            audio.playClick();
+        });
+
+        /* =====================================================================
+           5. STEROWANIE AUDIO & MODAL O AUTORZE
+           ===================================================================== */
+        el.btnMusic.addEventListener('click', () => {
+            audio.musicEnabled = !audio.musicEnabled;
+            el.iconMusic.textContent = audio.musicEnabled ? '🎵' : '🔇';
+            el.labelMusic.textContent = audio.musicEnabled ? 'Muzyka: WŁ' : 'Muzyka: WYŁ';
+            if (audio.musicEnabled) {
+                if (state.mode === 'play') audio.startMusic();
+            } else {
+                audio.stopMusic();
+            }
+        });
+
+        el.btnSfx.addEventListener('click', () => {
+            audio.sfxEnabled = !audio.sfxEnabled;
+            el.iconSfx.textContent = audio.sfxEnabled ? '🔊' : '🔕';
+            el.labelSfx.textContent = audio.sfxEnabled ? 'SFX: WŁ' : 'SFX: WYŁ';
+            if (audio.sfxEnabled) audio.playClick();
+        });
+
+        document.getElementById('btn-about').addEventListener('click', () => {
+            audio.playClick();
+            el.modalAbout.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-about').addEventListener('click', () => {
+            el.modalAbout.classList.add('hidden');
+        });
+        document.getElementById('btn-ok-about').addEventListener('click', () => {
+            el.modalAbout.classList.add('hidden');
+        });
+        el.modalAbout.addEventListener('click', (e) => {
+            if (e.target === el.modalAbout) el.modalAbout.classList.add('hidden');
+        });
+
+        /* =====================================================================
+           6. INICJALIZACJA SIATKI BIUREK (6 slotów)
+           ===================================================================== */
+        function buildDesksGrid() {
+            el.desksGrid.innerHTML = '';
+            for (let i = 0; i < DESK_COUNT; i++) {
+                const desk = document.createElement('div');
+                desk.id = `desk-${i}`;
+                desk.dataset.index = i;
+                desk.className = 'relative rounded-2xl border-2 border-dashed border-[#cfc3a8] dark:border-slate-700 bg-white/40 dark:bg-slate-800/40 min-h-[126px] sm:min-h-[146px] p-2.5 sm:p-3 flex flex-col justify-between transition-all duration-150 overflow-hidden';
+
+                // Puste biurko placeholder
+                desk.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center text-center opacity-40 pointer-events-none">
+                        <span class="text-2xl sm:text-3xl mb-1">🖥️</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Biurko #${i + 1}</span>
+                    </div>
+                `;
+
+                // Obsługa kliknięć i dotyku (Mysz + Android/iOS)
+                desk.addEventListener('pointerdown', (e) => handleDeskDown(i, e));
+                desk.addEventListener('pointerup', () => handleDeskUp(i));
+                desk.addEventListener('pointerleave', () => handleDeskUp(i));
+                desk.addEventListener('pointercancel', () => handleDeskUp(i));
+
+                el.desksGrid.appendChild(desk);
+            }
+        }
+
+        /* =====================================================================
+           7. PŁYWAJĄCE TEKSTY / EFEKTY (+150$, UNIK!)
+           ===================================================================== */
+        function spawnFloatingText(deskIndex, text, colorClass = 'text-emerald-600 dark:text-emerald-400') {
+            const deskEl = document.getElementById(`desk-${deskIndex}`);
+            if (!deskEl) return;
+
+            const wrapperRect = document.getElementById('game-wrapper').getBoundingClientRect();
+            const deskRect = deskEl.getBoundingClientRect();
+
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.className = `absolute font-black text-base sm:text-xl drop-shadow-md animate-float-up whitespace-nowrap ${colorClass}`;
+            div.style.left = `${deskRect.left - wrapperRect.left + deskRect.width / 2}px`;
+            div.style.top = `${deskRect.top - wrapperRect.top + deskRect.height / 2}px`;
+
+            el.floatingLayer.appendChild(div);
+            setTimeout(() => div.remove(), 900);
+        }
+
+        /* =====================================================================
+           8. INTERAKCJA Z BIURKAMI (Click / Hold / Trap)
+           ===================================================================== */
+        function handleDeskDown(index, e) {
+            if (state.mode !== 'play') return;
+            const task = state.desks[index];
+            if (!task) return;
+
+            // Zabezpieczenie przed podwójnym wywołaniem na touch
+            e.preventDefault();
+
+            if (task.type === 'trap') {
+                // Gracz kliknął pułapkę!
+                audio.playError();
+                state.combo = 0;
+                state.prod = clamp(state.prod + task.prod);
+                state.patience = clamp(state.patience + task.pat);
+                state.coffee = clamp(state.coffee + task.cof);
+                spawnFloatingText(index, 'PUŁAPKA! -10%', 'text-rose-600 dark:text-rose-400');
+                clearDesk(index, true);
+                updateHUD();
+                checkGameOver();
+                return;
+            }
+
+            if (task.type === 'tap') {
+                completeTask(index, task);
+                return;
+            }
+
+            if (task.type === 'hold') {
+                task.isHolding = true;
+                state.activeHoldIndex = index;
+                const deskEl = document.getElementById(`desk-${index}`);
+                if (deskEl) deskEl.classList.add('scale-[0.97]', 'ring-4', 'ring-amber-400/70');
+            }
+        }
+
+        function handleDeskUp(index) {
+            const task = state.desks[index];
+            if (task && task.type === 'hold') {
+                task.isHolding = false;
+                if (state.activeHoldIndex === index) state.activeHoldIndex = null;
+                const deskEl = document.getElementById(`desk-${index}`);
+                if (deskEl) deskEl.classList.remove('scale-[0.97]', 'ring-4', 'ring-amber-400/70');
+            }
+        }
+
+        function completeTask(index, task) {
+            state.combo++;
+            const multiplier = state.combo >= 5 ? 2 : state.combo >= 3 ? 1.5 : 1;
+            const gained = Math.round(task.pts * multiplier);
+            state.score += gained;
+
+            state.prod = clamp(state.prod + task.prod);
+            state.patience = clamp(state.patience + task.pat);
+            state.coffee = clamp(state.coffee + task.cof);
+
+            audio.playStamp();
+            spawnFloatingText(index, `+${gained} $`, 'text-emerald-600 dark:text-emerald-400');
+            clearDesk(index);
+            updateHUD();
+        }
+
+        function clearDesk(index, shake = false) {
+            state.desks[index] = null;
+            const deskEl = document.getElementById(`desk-${index}`);
+            if (!deskEl) return;
+
+            deskEl.className = 'relative rounded-2xl border-2 border-dashed border-[#cfc3a8] dark:border-slate-700 bg-white/40 dark:bg-slate-800/40 min-h-[126px] sm:min-h-[146px] p-2.5 sm:p-3 flex flex-col justify-between transition-all duration-150 overflow-hidden';
+            if (shake) {
+                deskEl.classList.add('animate-shake');
+                setTimeout(() => deskEl.classList.remove('animate-shake'), 420);
+            }
+
+            deskEl.innerHTML = `
+                <div class="flex-1 flex flex-col items-center justify-center text-center opacity-40 pointer-events-none">
+                    <span class="text-2xl sm:text-3xl mb-1">🖥️</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Biurko #${index + 1}</span>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           9. GENEROWANIE I AKTUALIZACJA ZADAŃ
+           ===================================================================== */
+        function spawnTask() {
+            const emptyIndices = [];
+            for (let i = 0; i < DESK_COUNT; i++) {
+                if (!state.desks[i]) emptyIndices.push(i);
+            }
+            if (emptyIndices.length === 0) return;
+
+            const slot = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+            const template = TASK_POOL[Math.floor(Math.random() * TASK_POOL.length)];
+
+            // Czas życia zadania skraca się w kolejnych dniach tygodnia
+            const baseLifetime = Math.max(2.6, 5.2 - state.dayIndex * 0.55);
+            const lifetime = template.type === 'hold' ? baseLifetime + 0.9 : baseLifetime;
+
+            const task = {
+                ...template,
+                id: Math.random().toString(36).slice(2),
+                remaining: lifetime,
+                lifetime: lifetime,
+                holdProgress: 0,
+                isHolding: false
+            };
+
+            state.desks[slot] = task;
+            renderTaskInDesk(slot, task);
+            if (template.type === 'tap' && Math.random() < 0.35) {
+                audio.playRing();
+            }
+        }
+
+        function renderTaskInDesk(index, task) {
+            const deskEl = document.getElementById(`desk-${index}`);
+            if (!deskEl) return;
+
+            let colorClasses = 'bg-white dark:bg-slate-800 border-blue-500 dark:border-blue-400 shadow-md';
+            let badgeText = 'KLIKNIJ';
+            let badgeClasses = 'bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200';
+            let barColor = 'bg-blue-500';
+
+            if (task.type === 'hold') {
+                colorClasses = 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 dark:border-amber-400 shadow-md';
+                badgeText = 'PRZYTRZYMAJ';
+                badgeClasses = 'bg-amber-200 dark:bg-amber-900/70 text-amber-900 dark:text-amber-200';
+                barColor = 'bg-amber-500';
+            } else if (task.type === 'trap') {
+                colorClasses = 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 dark:border-rose-400 shadow-md';
+                badgeText = 'NIE KLIKAJ!';
+                badgeClasses = 'bg-rose-200 dark:bg-rose-900/80 text-rose-900 dark:text-rose-200 animate-pulse';
+                barColor = 'bg-rose-500';
+            }
+
+            deskEl.className = `relative rounded-2xl border-2 min-h-[126px] sm:min-h-[146px] p-2.5 sm:p-3 flex flex-col justify-between cursor-pointer animate-pop-in transition-transform overflow-hidden ${colorClasses}`;
+
+            deskEl.innerHTML = `
+                <div class="flex items-start justify-between gap-1 pointer-events-none">
+                    <span class="text-2xl sm:text-3xl leading-none">${task.icon}</span>
+                    <span class="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md ${badgeClasses}">${badgeText}</span>
+                </div>
+                <div class="my-1 pointer-events-none">
+                    <h4 class="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white leading-tight">${task.title}</h4>
+                    <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-300 leading-snug mt-0.5 line-clamp-2">${task.desc}</p>
+                </div>
+                <div class="w-full space-y-1 pointer-events-none">
+                    ${task.type === 'hold' ? `
+                        <div class="w-full h-1.5 bg-amber-200 dark:bg-amber-900/60 rounded-full overflow-hidden">
+                            <div id="hold-bar-${index}" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
+                        </div>
+                    ` : ''}
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="time-bar-${index}" class="h-full ${barColor} rounded-full task-progress-bar" style="width: 100%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =====================================================================
+           10. GŁÓWNA PĘTLA GRY (requestAnimationFrame)
+           ===================================================================== */
+        function clamp(v, min = 0, max = 100) {
+            return Math.max(min, Math.min(max, v));
+        }
+
+        function updateHUD() {
+            el.hudDay.textContent = DAYS[state.dayIndex] || 'Piątek';
+            el.hudDayProgress.textContent = `${Math.min(state.dayIndex + 1, 5)}/5`;
+            el.hudScore.textContent = `${state.score.toLocaleString('pl-PL')} $`;
+            el.hudHighscore.textContent = `${state.highscore.toLocaleString('pl-PL')} $`;
+
+            if (state.combo >= 3) {
+                el.hudCombo.classList.remove('hidden');
+                el.hudCombo.textContent = state.combo >= 5 ? 'x2!' : 'x1.5';
+            } else {
+                el.hudCombo.classList.add('hidden');
+            }
+
+            // Zegar 09:00 -> 17:00
+            const progress = clamp((state.dayElapsed / DAY_DURATION_SEC) * 100);
+            el.hudDayBar.style.width = `${progress}%`;
+            const totalMinutes = Math.floor((state.dayElapsed / DAY_DURATION_SEC) * 8 * 60);
+            const hour = 9 + Math.floor(totalMinutes / 60);
+            const min = totalMinutes % 60;
+            el.hudClock.textContent = `${String(Math.min(hour, 17)).padStart(2, '0')}:${String(hour >= 17 ? 0 : min).padStart(2, '0')}`;
+
+            // Wskaźniki
+            updateMeter(el.valProd, el.barProd, state.prod, 'bg-blue-500');
+            updateMeter(el.valPatience, el.barPatience, state.patience, 'bg-emerald-500');
+            updateMeter(el.valCoffee, el.barCoffee, state.coffee, 'bg-amber-500');
+
+            // Przerwa na kawę
+            if (state.coffeeCooldown > 0) {
+                el.btnCoffeeBreak.disabled = true;
+                el.coffeeCooldown.textContent = `${Math.ceil(state.coffeeCooldown)}s`;
+            } else {
+                el.btnCoffeeBreak.disabled = false;
+                el.coffeeCooldown.textContent = 'GOTOWE';
+            }
+        }
+
+        function updateMeter(valEl, barEl, value, defaultColor) {
+            const rounded = Math.round(value);
+            valEl.textContent = `${rounded}%`;
+            barEl.style.width = `${rounded}%`;
+            barEl.className = `h-full rounded-full transition-all duration-200 ${rounded < 25 ? 'bg-rose-500 animate-pulse' : defaultColor}`;
+        }
+
+        function gameLoop(timestamp) {
+            if (state.mode !== 'play') return;
+            const dt = Math.min((timestamp - state.lastFrame) / 1000, 0.1);
+            state.lastFrame = timestamp;
+
+            // Upływ czasu dnia
+            state.dayElapsed += dt;
+
+            // Stopniowy spadek wskaźników (motywuje do działania)
+            const drainRate = 1.6 + state.dayIndex * 0.45;
+            state.prod = clamp(state.prod - drainRate * 0.65 * dt);
+            state.patience = clamp(state.patience - drainRate * 0.55 * dt);
+            state.coffee = clamp(state.coffee - drainRate * 0.85 * dt);
+
+            // Cooldown kawy
+            if (state.coffeeCooldown > 0) {
+                state.coffeeCooldown = Math.max(0, state.coffeeCooldown - dt);
+            }
+
+            // Spawnowanie nowych zadań
+            state.spawnTimer -= dt;
+            if (state.spawnTimer <= 0) {
+                spawnTask();
+                const baseInterval = Math.max(0.85, 2.05 - state.dayIndex * 0.25);
+                state.spawnTimer = baseInterval + Math.random() * 0.5;
+            }
+
+            // Aktualizacja aktywnych zadań na biurkach
+            for (let i = 0; i < DESK_COUNT; i++) {
+                const task = state.desks[i];
+                if (!task) continue;
+
+                task.remaining -= dt;
+                const timeBar = document.getElementById(`time-bar-${i}`);
+                if (timeBar) {
+                    const pct = Math.max(0, (task.remaining / task.lifetime) * 100);
+                    timeBar.style.width = `${pct}%`;
+                }
+
+                // Obsługa przytrzymywania (HOLD)
+                if (task.type === 'hold' && task.isHolding) {
+                    task.holdProgress += dt * 1000;
+                    const holdBar = document.getElementById(`hold-bar-${i}`);
+                    if (holdBar) {
+                        holdBar.style.width = `${Math.min(100, (task.holdProgress / task.holdMs) * 100)}%`;
+                    }
+                    if (task.holdProgress >= task.holdMs) {
+                        completeTask(i, task);
+                        continue;
+                    }
+                }
+
+                // Czas zadania minął
+                if (task.remaining <= 0) {
+                    if (task.type === 'trap') {
+                        // Świetnie! Gracz zignorował pułapkę
+                        state.score += task.pts;
+                        spawnFloatingText(i, `UNIK! +${task.pts} $`, 'text-blue-600 dark:text-blue-400');
+                        clearDesk(i);
+                    } else {
+                        // Przegapione zadanie
+                        audio.playError();
+                        state.combo = 0;
+                        state.prod = clamp(state.prod - 9);
+                        state.patience = clamp(state.patience - 9);
+                        spawnFloatingText(i, 'ZALEGŁOŚĆ!', 'text-rose-600 dark:text-rose-400');
+                        clearDesk(i, true);
+                    }
+                }
+            }
+
+            // Sprawdzenie końca dnia
+            if (state.dayElapsed >= DAY_DURATION_SEC) {
+                nextDay();
+                return;
+            }
+
+            updateHUD();
+            if (checkGameOver()) return;
+
+            state.rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function nextDay() {
+            if (state.dayIndex >= DAYS.length - 1) {
+                // Wygrana! Przetrwał cały tydzień do piątku 17:00
+                finishGame(true);
+                return;
+            }
+
+            state.dayIndex++;
+            state.dayElapsed = 0;
+            // Lekka regeneracja na nowy poranek
+            state.prod = clamp(state.prod + 15);
+            state.patience = clamp(state.patience + 15);
+            state.coffee = clamp(state.coffee + 20);
+            state.desks.fill(null);
+            buildDesksGrid();
+
+            audio.playLevelUp();
+            el.bossTicker.textContent = BOSS_QUOTES[state.dayIndex % BOSS_QUOTES.length];
+
+            // Pokaż nakładkę nowego dnia
+            el.overlayDayTitle.textContent = DAYS[state.dayIndex];
+            el.overlayDaySubtitle.textContent = `Dzień ${state.dayIndex + 1} z 5 • Tempo pracy rośnie!`;
+            el.overlayDay.classList.remove('hidden');
+
+            setTimeout(() => {
+                el.overlayDay.classList.add('hidden');
+                if (state.mode === 'play') {
+                    state.lastFrame = performance.now();
+                    state.rafId = requestAnimationFrame(gameLoop);
+                }
+            }, 1600);
+        }
+
+        function checkGameOver() {
+            if (state.prod <= 0 || state.patience <= 0 || state.coffee <= 0) {
+                finishGame(false);
+                return true;
+            }
+            return false;
+        }
+
+        function finishGame(won) {
+            state.mode = 'gameover';
+            if (state.rafId) cancelAnimationFrame(state.rafId);
+            audio.stopMusic();
+
+            if (state.score > state.highscore) {
+                state.highscore = state.score;
+                localStorage.setItem(STORAGE_KEY_HIGHSCORE, String(state.highscore));
+            }
+
+            el.screenPlay.classList.add('hidden');
+            el.statsBar.classList.add('hidden');
+            el.metersBar.classList.add('hidden');
+            el.screenGameOver.classList.remove('hidden');
+
+            el.endScore.textContent = `${state.score.toLocaleString('pl-PL')} $`;
+            el.endHighscore.textContent = `${state.highscore.toLocaleString('pl-PL')} $`;
+            el.endDay.textContent = DAYS[state.dayIndex];
+
+            if (won) {
+                audio.playLevelUp();
+                el.endBadge.textContent = '🏆';
+                el.endTitle.textContent = 'Awans na Asystenta Regionalnego Menedżera!';
+                el.endDesc.textContent = 'Niesamowite! Przetrwałeś cały tydzień od poniedziałku do piątku, pokonałeś zacinające się ksero i zyskałeś szacunek biura.';
+            } else {
+                audio.playError();
+                el.endBadge.textContent = '📦';
+                el.endTitle.textContent = state.dayIndex === 4 ? 'Zwolniony w piątek o 16:55!' : `Koniec zmiany: ${DAYS[state.dayIndex]}`;
+                const reason = state.prod <= 0 ? 'Produktywność spadła do zera — klienci kupili papier u konkurencji.' :
+                               state.patience <= 0 ? 'Cierpliwość zespołu się wyczerpała po kolejnym żarcie z zszywaczem.' :
+                               'Skończyła się kawa i szef ogłosił przymusowe nadgodziny.';
+                el.endDesc.textContent = reason;
+            }
+        }
+
+        /* =====================================================================
+           11. START, PAUZA, PRZERWA NA KAWĘ
+           ===================================================================== */
+        function startGame() {
+            audio.init();
+            audio.playClick();
+            audio.startMusic();
+
+            state.mode = 'play';
+            state.dayIndex = 0;
+            state.dayElapsed = 0;
+            state.score = 0;
+            state.combo = 0;
+            state.prod = 80;
+            state.patience = 80;
+            state.coffee = 80;
+            state.coffeeCooldown = 0;
+            state.desks.fill(null);
+            state.spawnTimer = 0.6;
+
+            el.screenStart.classList.add('hidden');
+            el.screenGameOver.classList.add('hidden');
+            el.overlayPause.classList.add('hidden');
+            el.overlayDay.classList.add('hidden');
+
+            el.statsBar.classList.remove('hidden');
+            el.metersBar.classList.remove('hidden');
+            el.screenPlay.classList.remove('hidden');
+
+            buildDesksGrid();
+            updateHUD();
+
+            state.lastFrame = performance.now();
+            state.rafId = requestAnimationFrame(gameLoop);
+        }
+
+        document.getElementById('btn-start').addEventListener('click', startGame);
+        document.getElementById('btn-restart').addEventListener('click', startGame);
+
+        document.getElementById('btn-end-home').addEventListener('click', () => {
+            audio.playClick();
+            el.screenGameOver.classList.add('hidden');
+            el.screenStart.classList.remove('hidden');
+            el.startHighscore.textContent = `Twój rekord: ${state.highscore.toLocaleString('pl-PL')} $`;
+        });
+
+        el.btnCoffeeBreak.addEventListener('click', () => {
+            if (state.mode !== 'play' || state.coffeeCooldown > 0) return;
+            audio.playCoffee();
+            state.coffee = clamp(state.coffee + 25);
+            state.patience = clamp(state.patience + 12);
+            state.coffeeCooldown = 14;
+            el.bossTicker.textContent = '„Mmm, świeża kawa z pokoju socjalnego! Morale w górę.”';
+            updateHUD();
+        });
+
+        document.getElementById('btn-pause').addEventListener('click', () => {
+            if (state.mode !== 'play') return;
+            state.mode = 'pause';
+            if (state.rafId) cancelAnimationFrame(state.rafId);
+            el.overlayPause.classList.remove('hidden');
+        });
+
+        document.getElementById('btn-resume').addEventListener('click', () => {
+            if (state.mode !== 'pause') return;
+            state.mode = 'play';
+            el.overlayPause.classList.add('hidden');
+            state.lastFrame = performance.now();
+            state.rafId = requestAnimationFrame(gameLoop);
+        });
+
+        document.getElementById('btn-quit').addEventListener('click', () => {
+            state.mode = 'start';
+            audio.stopMusic();
+            if (state.rafId) cancelAnimationFrame(state.rafId);
+            el.overlayPause.classList.add('hidden');
+            el.screenPlay.classList.add('hidden');
+            el.statsBar.classList.add('hidden');
+            el.metersBar.classList.add('hidden');
+            el.screenStart.classList.remove('hidden');
+            el.startHighscore.textContent = `Twój rekord: ${state.highscore.toLocaleString('pl-PL')} $`;
+        });
+
+        /* =====================================================================
+           12. INICJALIZACJA PRZY ZAŁADOWANIU STRONY
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            el.startHighscore.textContent = `Twój rekord: ${state.highscore.toLocaleString('pl-PL')} $`;
+            el.hudHighscore.textContent = `${state.highscore.toLocaleString('pl-PL')} $`;
+        });
+    </script>
+</body>
+</html>
